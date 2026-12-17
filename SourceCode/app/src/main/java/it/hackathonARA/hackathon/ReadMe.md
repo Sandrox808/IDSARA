@@ -1,0 +1,44 @@
+# Package `hackathon`
+
+Package di **componente**: contiene i dati e la logica dell'hackathon, l'oggetto centrale del dominio. È usato da tutti gli attori: il Visitatore e i membri dei team lo consultano, lo staff lo gestisce.
+
+## Struttura
+
+| Sottopackage | Stereotipo | Contenuto |
+|---|---|---|
+| `hEntity/` | Entity | `HackathonDao`, `ModeratoreDao`, `HackathonPubblicoRecord`, `HackathonDettaglioRecord`, `StatoHackathon`, `NuovoHackathon` (+ `Builder`) |
+| `hControl/` | Control | `FaseHackathon` e le quattro fasi concrete (pattern State) |
+
+## Dati
+- `HackathonPubblicoRecord`: informazioni visibili a tutti (nome, stato, date, luogo, premio in euro, dimensione massima del team).
+- `HackathonDettaglioRecord`: aggiunge regolamento, giudice, mentori e team vincitore; è riservato agli utenti registrati.
+- `StatoHackathon`: valore salvato nel database, `IN_ISCRIZIONE → IN_CORSO → IN_VALUTAZIONE → CONCLUSO`.
+- `NuovoHackathon`: hackathon da salvare, costruito con il **Builder** (vedi il README di `organizzatore`).
+- `ModeratoreDao`: assegnazione dei Mentori (tabella `moderatore`); il Giudice ha la colonna `hackathon.giudice`.
+
+## Pattern State
+`FaseHackathon` è lo stato astratto; `FaseIscrizione`, `FaseInCorso`, `FaseValutazione`, `FaseConclusa` sono gli stati concreti. Si ottiene la fase dallo stato salvato con `FaseHackathon.di(stato)`.
+
+Ogni operazione è **vietata per impostazione predefinita** e ogni fase consente solo le sue:
+
+| Fase | Iscrizione | Consegna | Valutazione | Nuovi mentori | Avanza a |
+|---|---|---|---|---|---|
+| in iscrizione | fino alla scadenza | – | – | ✔ | in corso, dopo la scadenza iscrizioni |
+| in corso | – | fino alla data di fine | – | ✔ | in valutazione, dopo la data di fine |
+| in valutazione | – | – | ✔ | ✔ | concluso, solo con la proclamazione |
+| conclusa | – | – | – | – | – |
+
+Chi usa le fasi:
+- `LogicaIscrizioneHackathon` e `LogicaSottomissione` (membro del team) chiedono alla fase se iscrizione e consegna sono consentite, invece di confrontare lo stato a mano;
+- `LogicaAvanzamentoHackathon` (organizzatore) è il **contesto**: delega la transizione alla fase corrente;
+- `LogicaStaffHackathon` (organizzatore) chiede se si possono aggiungere Mentori.
+
+Le fasi non hanno dati propri: ne esiste un'istanza sola per stato. La classe astratta è `sealed`, quindi le fasi possibili sono esattamente quattro.
+
+## Pattern
+
+| Pattern | Stato | Classi |
+|---|---|---|
+| **Builder** | ✅ | `NuovoHackathon`, `NuovoHackathon.Builder`; director in `organizzatore` |
+| **State** | ✅ | `FaseHackathon` e sottoclassi; contesto in `organizzatore` |
+| **Observer** | iterazione 3 | notifiche ai partecipanti per i cambi di stato e la proclamazione |
