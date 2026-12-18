@@ -9,6 +9,7 @@ import java.time.OffsetDateTime;
  * @param idHackathon        id dell'hackathon
  * @param contenuto          contenuto della consegna, per esempio il link al repository
  * @param voto               punteggio da 0 a 10 assegnato dal Giudice, {@code null} se non ancora valutata
+ * @param giudizio           breve giudizio scritto del Giudice, {@code null} se non ancora valutata
  * @param dataUltimaModifica data e ora dell'ultimo invio o aggiornamento
  * @bce Entity
  */
@@ -17,5 +18,6 @@ public record SottomissioneRecord(
         int idHackathon,
         String contenuto,
         Integer voto,
+        String giudizio,
         OffsetDateTime dataUltimaModifica) {
 }

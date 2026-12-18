@@ -4,6 +4,8 @@ import it.hackathonARA.condiviso.ClasseUtente;
 import it.hackathonARA.condiviso.VerificaRuolo;
 import it.hackathonARA.condiviso.eccezioni.DatiNonValidiException;
 import it.hackathonARA.condiviso.eccezioni.OperazioneNonConsentitaException;
+import it.hackathonARA.hackathon.hControl.EventoHackathon;
+import it.hackathonARA.hackathon.hControl.NotificatoreHackathon;
 import it.hackathonARA.hackathon.hEntity.HackathonDao;
 import it.hackathonARA.hackathon.hEntity.HackathonPubblicoRecord;
 import it.hackathonARA.hackathon.hEntity.ModeratoreDao;
@@ -51,11 +53,12 @@ class LogicaOrganizzatoreTest {
     private final ModeratoreDao moderatoreDao = mock(ModeratoreDao.class);
     private final VerificaRuolo verificaRuolo = new VerificaRuolo(utenteDao, mock(TeamDao.class), hackathonDao);
     private final Clock orologio = Clock.fixed(Instant.from(ADESSO), ZoneOffset.UTC);
+    private final NotificatoreHackathon notificatore = mock(NotificatoreHackathon.class);
 
     private final LogicaCreazioneHackathon creazione =
             new LogicaCreazioneHackathon(verificaRuolo, hackathonDao, moderatoreDao, utenteDao, orologio);
     private final LogicaAvanzamentoHackathon avanzamento =
-            new LogicaAvanzamentoHackathon(verificaRuolo, hackathonDao, orologio);
+            new LogicaAvanzamentoHackathon(verificaRuolo, hackathonDao, orologio, notificatore);
     private final LogicaStaffHackathon staff =
             new LogicaStaffHackathon(verificaRuolo, hackathonDao, moderatoreDao, utenteDao);
 
@@ -161,6 +164,11 @@ class LogicaOrganizzatoreTest {
                 .thenReturn(true);
 
         assertThat(avanzamento.avanzaStato(ID_ORGANIZZATORE, ID_HACKATHON)).isEqualTo(StatoHackathon.IN_CORSO);
+
+        ArgumentCaptor<EventoHackathon> evento = ArgumentCaptor.forClass(EventoHackathon.class);
+        verify(notificatore).notifica(evento.capture());
+        assertThat(evento.getValue().tipo()).isEqualTo(EventoHackathon.Tipo.CAMBIO_STATO);
+        assertThat(evento.getValue().stato()).isEqualTo(StatoHackathon.IN_CORSO);
     }
 
     @Test
@@ -172,6 +180,7 @@ class LogicaOrganizzatoreTest {
                 .isInstanceOf(OperazioneNonConsentitaException.class)
                 .hasMessageContaining("prima della fine");
         verify(hackathonDao, never()).aggiornaStato(anyInt(), any(), any());
+        verify(notificatore, never()).notifica(any());
     }
 
     @Test

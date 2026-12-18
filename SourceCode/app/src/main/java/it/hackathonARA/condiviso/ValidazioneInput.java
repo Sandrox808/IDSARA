@@ -32,6 +32,15 @@ public final class ValidazioneInput {
     /** Lunghezza massima del regolamento di un hackathon. */
     public static final int LUNGHEZZA_REGOLAMENTO = 20_000;
 
+    /** Lunghezza massima del giudizio scritto del Giudice: la traccia chiede un "breve giudizio". */
+    public static final int LUNGHEZZA_GIUDIZIO = 2_000;
+
+    /** Voto minimo che il Giudice può assegnare. */
+    public static final int VOTO_MINIMO = 0;
+
+    /** Voto massimo che il Giudice può assegnare. */
+    public static final int VOTO_MASSIMO = 10;
+
     /** Formato minimo di una mail: testo, chiocciola, dominio con almeno un punto. */
     private static final Pattern FORMATO_MAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
@@ -112,6 +121,22 @@ public final class ValidazioneInput {
             throw new DatiNonValidiException("Il campo 'password' è obbligatorio.");
         }
         return password;
+    }
+
+    /**
+     * Controlla che il voto del Giudice sia compreso tra 0 e 10.
+     *
+     * @supporto Controllo di formato.
+     * @param voto voto inserito
+     * @return il voto invariato
+     * @throws DatiNonValidiException se il voto è fuori dall'intervallo
+     */
+    public static int richiediVoto(int voto) {
+        if (voto < VOTO_MINIMO || voto > VOTO_MASSIMO) {
+            throw new DatiNonValidiException(
+                    "Il voto deve essere compreso tra " + VOTO_MINIMO + " e " + VOTO_MASSIMO + ".");
+        }
+        return voto;
     }
 
     /**

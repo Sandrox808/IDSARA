@@ -116,6 +116,85 @@ public class HackathonDao {
     }
 
     /**
+     * Restituisce l'id del Giudice di un hackathon.
+     *
+     * @principale Entity, UC Valuta sottomissione.
+     * @param idHackathon id dell'hackathon
+     * @return l'id del Giudice, oppure vuoto se l'hackathon non esiste o non ha un Giudice
+     */
+    public Optional<Integer> trovaGiudice(int idHackathon) {
+        return jdbc.sql("SELECT giudice FROM hackathon WHERE id = :id AND giudice IS NOT NULL")
+                .param("id", idHackathon)
+                .query(Integer.class)
+                .optional();
+    }
+
+    /**
+     * Verifica se un utente fa parte dello staff di un hackathon: Organizzatore, Giudice o Mentore.
+     *
+     * @principale Entity, UC Visualizza sottomissioni (staff).
+     * @param idUtente    id dell'utente
+     * @param idHackathon id dell'hackathon
+     * @return {@code true} se l'utente è assegnato all'hackathon come staff
+     */
+    public boolean eStaff(int idUtente, int idHackathon) {
+        return jdbc.sql("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM hackathon h
+                            WHERE h.id = :idHackathon
+                              AND (h.organizzatore = :idUtente OR h.giudice = :idUtente
+                                   OR EXISTS (SELECT 1 FROM moderatore m
+                                              WHERE m.id_hackathon = h.id AND m.id_utente = :idUtente)))
+                        """)
+                .param("idHackathon", idHackathon)
+                .param("idUtente", idUtente)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /**
+     * Elenca gli hackathon a cui un utente è assegnato come staff.
+     *
+     * @principale Entity, UC Visualizza hackathon assegnati.
+     * @param idUtente id dell'utente
+     * @return gli hackathon ordinati per data di inizio, lista vuota se non ne ha
+     */
+    public List<HackathonPubblicoRecord> elencaPerStaff(int idUtente) {
+        return jdbc.sql("""
+                        SELECT %s
+                        FROM hackathon h
+                        WHERE h.organizzatore = :idUtente OR h.giudice = :idUtente
+                           OR EXISTS (SELECT 1 FROM moderatore m WHERE m.id_hackathon = h.id AND m.id_utente = :idUtente)
+                        ORDER BY h.data_inizio
+                        """.formatted(COLONNE_PUBBLICHE))
+                .param("idUtente", idUtente)
+                .query(MAPPER_PUBBLICO)
+                .list();
+    }
+
+    /**
+     * Conclude l'hackathon registrando il team vincitore, ma solo se è ancora in valutazione.
+     * <p>
+     * Il vincolo {@code fk_hackathon_vincitore} garantisce che il vincitore sia un team iscritto.
+     *
+     * @principale Entity, UC Proclama vincitore.
+     * @param idHackathon id dell'hackathon
+     * @param idTeam      id del team vincitore
+     * @return {@code true} se l'hackathon è stato concluso, {@code false} se non era più in valutazione
+     */
+    public boolean concludi(int idHackathon, int idTeam) {
+        return jdbc.sql("""
+                        UPDATE hackathon SET stato = :concluso, id_team_vincitore = :idTeam
+                        WHERE id = :id AND stato = :inValutazione
+                        """)
+                .param("concluso", StatoHackathon.CONCLUSO.name())
+                .param("idTeam", idTeam)
+                .param("id", idHackathon)
+                .param("inValutazione", StatoHackathon.IN_VALUTAZIONE.name())
+                .update() == 1;
+    }
+
+    /**
      * Elenca tutti gli hackathon presenti nel sistema, dal più vicino al più lontano.
      *
      * @principale Entity, UC Consulta hackathon.

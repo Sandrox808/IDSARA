@@ -8,8 +8,10 @@ import it.hackathonARA.condiviso.eccezioni.RisorsaNonTrovataException;
 import it.hackathonARA.team.tEntity.TeamRecord;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaHackathonUtente;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaInviti;
+import it.hackathonARA.utenteRegistrato.uRControl.LogicaNotifiche;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaTeam;
 import it.hackathonARA.utenteRegistrato.uREntity.InvitoRecord;
+import it.hackathonARA.utenteRegistrato.uREntity.NotificaRecord;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -30,6 +32,7 @@ public class UtenteRegistratoBoundary {
     private final LogicaTeam logicaTeam;
     private final LogicaInviti logicaInviti;
     private final LogicaHackathonUtente logicaHackathon;
+    private final LogicaNotifiche logicaNotifiche;
 
     /**
      * Crea la Boundary. Le dipendenze sono fornite da Spring.
@@ -38,12 +41,14 @@ public class UtenteRegistratoBoundary {
      * @param logicaTeam      logica di creazione dei team
      * @param logicaInviti    logica degli inviti
      * @param logicaHackathon logica di consultazione completa degli hackathon
+     * @param logicaNotifiche logica di lettura delle notifiche
      */
     public UtenteRegistratoBoundary(LogicaTeam logicaTeam, LogicaInviti logicaInviti,
-                                    LogicaHackathonUtente logicaHackathon) {
+                                    LogicaHackathonUtente logicaHackathon, LogicaNotifiche logicaNotifiche) {
         this.logicaTeam = logicaTeam;
         this.logicaInviti = logicaInviti;
         this.logicaHackathon = logicaHackathon;
+        this.logicaNotifiche = logicaNotifiche;
     }
 
     /**
@@ -135,5 +140,18 @@ public class UtenteRegistratoBoundary {
         return logicaHackathon.visualizzaDettaglioHackathon(
                 ValidazioneInput.richiediId(idUtente, "id utente"),
                 ValidazioneInput.richiediId(idHackathon, "id hackathon"));
+    }
+
+    /**
+     * Mostra le notifiche dell'utente (cambi di stato degli hackathon, vincitore, premio)
+     * e le segna come lette.
+     *
+     * @principale UC Visualizza notifiche.
+     * @param idUtente id dell'utente autenticato
+     * @return le notifiche, dalla più recente
+     * @throws RisorsaNonTrovataException se l'utente non esiste
+     */
+    public List<NotificaRecord> visualizzaNotifiche(int idUtente) {
+        return logicaNotifiche.visualizzaNotifiche(ValidazioneInput.richiediId(idUtente, "id utente"));
     }
 }

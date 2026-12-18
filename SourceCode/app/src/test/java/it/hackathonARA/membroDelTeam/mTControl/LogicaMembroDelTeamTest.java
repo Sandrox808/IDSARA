@@ -162,7 +162,7 @@ class LogicaMembroDelTeamTest {
         esisteHackathon(StatoHackathon.IN_CORSO, ADESSO.minusDays(2), ADESSO.plusDays(1));
         when(iscrizioneDao.esiste(ID_TEAM, ID_HACKATHON)).thenReturn(true);
         when(sottomissioneDao.trova(ID_TEAM, ID_HACKATHON)).thenReturn(Optional.of(
-                new SottomissioneRecord(ID_TEAM, ID_HACKATHON, "link", null, ADESSO.minusHours(1))));
+                new SottomissioneRecord(ID_TEAM, ID_HACKATHON, "link", null, null, ADESSO.minusHours(1))));
 
         assertThatThrownBy(() -> sottomissione.inviaSottomissione(ID_MEMBRO, ID_HACKATHON, "altro link"))
                 .isInstanceOf(OperazioneNonConsentitaException.class);

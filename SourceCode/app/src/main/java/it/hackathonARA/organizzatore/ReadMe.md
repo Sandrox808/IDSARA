@@ -9,7 +9,7 @@ Responsabilità dell'**Organizzatore** (classe `33`): crea gli hackathon, ne sce
 | Crea hackathon (con Giudice e Mentori) | `creaHackathon` | `LogicaCreazioneHackathon` | Builder | ✅ |
 | Aggiungi mentore | `aggiungiMentore` | `LogicaStaffHackathon` | State | ✅ |
 | Avanza stato | `avanzaStato` | `LogicaAvanzamentoHackathon` | State | ✅ |
-| Proclama vincitore | | | State + Observer | iterazione 3 |
+| Proclama vincitore | `proclamaVincitore` | `LogicaProclamazione` | State + Observer | ✅ |
 | Gestisci segnalazioni | | | | iterazione 4 |
 
 ## Struttura
@@ -60,3 +60,27 @@ L'aggiornamento nel database avviene solo se lo stato è ancora quello letto: du
 - Ogni account ha un solo scopo: Giudice e Mentori si scelgono tra gli utenti registrati liberi.
 - Ogni Giudice e ogni Mentore è assegnato a **un solo** hackathon (indici unici in `db/iterazione2b.sql`).
 - I Mentori si possono aggiungere in ogni fase tranne quella conclusa.
+
+## Proclamazione del vincitore e pagamento del premio
+`LogicaProclamazione.proclamaVincitore` usa due pattern:
+- **State**: solo la fase *in valutazione* consente la transizione verso *concluso* (`FaseHackathon.concludi`);
+- **Observer**: dopo la conclusione chiama `NotificatoreHackathon.notifica` senza sapere chi riceverà l'evento.
+
+Condizioni, come da traccia:
+- l'hackathon è in valutazione;
+- **tutte** le sottomissioni sono state giudicate dal Giudice, e ce n'è almeno una;
+- il team vincitore ha consegnato una sottomissione;
+- il vincitore è **uno solo**: dopo la proclamazione l'hackathon è concluso.
+
+Osservatori che reagiscono alla proclamazione:
+
+| Osservatore | Package | Effetto |
+|---|---|---|
+| `NotificaPartecipanti` | `hackathon.hControl` | notifica a tutti i membri dei team iscritti |
+| `NotificaVincitore` | `hackathon.hControl` | congratulazioni al team vincitore, con il premio |
+| `ErogazionePremio` | `organizzatore.oRControl` | paga il premio tramite il **Sistema di Pagamento** e comunica la transazione al team |
+
+### Sistema di Pagamento
+`oRBoundary/SistemaPagamento` è l'interfaccia verso il servizio esterno (Boundary di un attore esterno). Oggi la implementa `PagamentoSimulato`, che scrive il pagamento nel log e restituisce una transazione `SIM-…`. Un servizio reale si collegherà con un adattatore che implementa la stessa interfaccia.
+
+Tutto avviene nella stessa transazione: se un osservatore fallisce, per esempio il pagamento, la proclamazione viene annullata.

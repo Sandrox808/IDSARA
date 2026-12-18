@@ -49,6 +49,16 @@ public enum ClasseUtente {
     }
 
     /**
+     * Indica se la classe appartiene allo staff: la decina dei codici dello staff è 3.
+     *
+     * @supporto Controllo del ruolo.
+     * @return {@code true} per Mentore, Giudice e Organizzatore
+     */
+    public boolean isStaff() {
+        return codice / 10 == 3;
+    }
+
+    /**
      * Converte il codice letto dal database nella classe corrispondente.
      *
      * @supporto Conversione da colonna {@code class} a enum.

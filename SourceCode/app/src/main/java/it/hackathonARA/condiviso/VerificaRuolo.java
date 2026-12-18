@@ -62,6 +62,62 @@ public class VerificaRuolo {
     }
 
     /**
+     * Verifica che l'utente sia un Membro dello Staff: Organizzatore, Giudice o Mentore.
+     *
+     * @supporto Controllo del ruolo.
+     * @param idUtente id dell'utente autenticato
+     * @return i dati dell'utente
+     * @throws RisorsaNonTrovataException       se l'utente non esiste
+     * @throws OperazioneNonConsentitaException se l'utente non fa parte dello staff
+     */
+    public UtenteRecord richiediStaff(int idUtente) {
+        UtenteRecord utente = richiediUtente(idUtente);
+        if (!utente.classe().isStaff()) {
+            throw new OperazioneNonConsentitaException("Operazione riservata ai membri dello staff.");
+        }
+        return utente;
+    }
+
+    /**
+     * Verifica che l'utente sia assegnato come staff a uno specifico hackathon.
+     * La traccia consente allo staff di vedere le sottomissioni solo dei propri hackathon.
+     *
+     * @supporto Controllo del ruolo sull'hackathon.
+     * @param idUtente    id dell'utente autenticato
+     * @param idHackathon id dell'hackathon
+     * @throws RisorsaNonTrovataException       se l'utente o l'hackathon non esistono
+     * @throws OperazioneNonConsentitaException se l'utente non è nello staff di quell'hackathon
+     */
+    public void richiediStaffDelHackathon(int idUtente, int idHackathon) {
+        richiediStaff(idUtente);
+        if (hackathonDao.trovaOrganizzatore(idHackathon).isEmpty()) {
+            throw new RisorsaNonTrovataException("Hackathon non trovato.");
+        }
+        if (!hackathonDao.eStaff(idUtente, idHackathon)) {
+            throw new OperazioneNonConsentitaException("Non sei assegnato allo staff di questo hackathon.");
+        }
+    }
+
+    /**
+     * Verifica che l'utente sia il Giudice di uno specifico hackathon.
+     *
+     * @supporto Controllo del ruolo sull'hackathon.
+     * @param idUtente    id dell'utente autenticato
+     * @param idHackathon id dell'hackathon
+     * @throws RisorsaNonTrovataException       se l'utente o l'hackathon non esistono
+     * @throws OperazioneNonConsentitaException se l'utente non è il Giudice di quell'hackathon
+     */
+    public void richiediGiudiceDelHackathon(int idUtente, int idHackathon) {
+        richiediClasse(idUtente, ClasseUtente.GIUDICE, "Operazione riservata ai Giudici.");
+        if (hackathonDao.trovaOrganizzatore(idHackathon).isEmpty()) {
+            throw new RisorsaNonTrovataException("Hackathon non trovato.");
+        }
+        if (hackathonDao.trovaGiudice(idHackathon).filter(idGiudice -> idGiudice == idUtente).isEmpty()) {
+            throw new OperazioneNonConsentitaException("Non sei il Giudice di questo hackathon.");
+        }
+    }
+
+    /**
      * Verifica che l'utente sia l'Organizzatore di uno specifico hackathon.
      * Un Organizzatore può gestire solo gli hackathon che ha creato.
      *

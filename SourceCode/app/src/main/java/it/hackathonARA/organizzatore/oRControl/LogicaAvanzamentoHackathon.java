@@ -3,7 +3,9 @@ package it.hackathonARA.organizzatore.oRControl;
 import it.hackathonARA.condiviso.VerificaRuolo;
 import it.hackathonARA.condiviso.eccezioni.OperazioneNonConsentitaException;
 import it.hackathonARA.condiviso.eccezioni.RisorsaNonTrovataException;
+import it.hackathonARA.hackathon.hControl.EventoHackathon;
 import it.hackathonARA.hackathon.hControl.FaseHackathon;
+import it.hackathonARA.hackathon.hControl.NotificatoreHackathon;
 import it.hackathonARA.hackathon.hEntity.HackathonDao;
 import it.hackathonARA.hackathon.hEntity.HackathonPubblicoRecord;
 import it.hackathonARA.hackathon.hEntity.StatoHackathon;
@@ -19,6 +21,9 @@ import java.time.OffsetDateTime;
  * È il <b>contesto</b> del pattern <b>State</b>: legge lo stato salvato, ottiene la fase
  * corrispondente con {@link FaseHackathon#di} e le delega la transizione. Le regole
  * (quando si può avanzare e verso quale stato) stanno nelle fasi, non qui.
+ * <p>
+ * Dopo il cambio avvisa gli osservatori (pattern <b>Observer</b>), che scrivono una
+ * notifica ai membri dei team iscritti.
  *
  * @bce Control
  */
@@ -28,6 +33,7 @@ public class LogicaAvanzamentoHackathon {
     private final VerificaRuolo verificaRuolo;
     private final HackathonDao hackathonDao;
     private final Clock orologio;
+    private final NotificatoreHackathon notificatore;
 
     /**
      * Crea il Control. Le dipendenze sono fornite da Spring.
@@ -36,11 +42,14 @@ public class LogicaAvanzamentoHackathon {
      * @param verificaRuolo controlli sul ruolo dell'utente
      * @param hackathonDao  accesso alla tabella {@code hackathon}
      * @param orologio      orologio per confrontare le date con l'ora attuale
+     * @param notificatore  soggetto del pattern Observer, avvisa i partecipanti del cambio di stato
      */
-    public LogicaAvanzamentoHackathon(VerificaRuolo verificaRuolo, HackathonDao hackathonDao, Clock orologio) {
+    public LogicaAvanzamentoHackathon(VerificaRuolo verificaRuolo, HackathonDao hackathonDao, Clock orologio,
+                                      NotificatoreHackathon notificatore) {
         this.verificaRuolo = verificaRuolo;
         this.hackathonDao = hackathonDao;
         this.orologio = orologio;
+        this.notificatore = notificatore;
     }
 
     /**
@@ -70,6 +79,7 @@ public class LogicaAvanzamentoHackathon {
             throw new OperazioneNonConsentitaException(
                     "Lo stato dell'hackathon è cambiato nel frattempo: ricarica e riprova.");
         }
+        notificatore.notifica(EventoHackathon.cambioStato(hackathon, successiva.stato()));
         return successiva.stato();
     }
 }

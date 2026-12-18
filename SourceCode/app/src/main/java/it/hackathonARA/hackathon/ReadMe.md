@@ -7,7 +7,7 @@ Package di **componente**: contiene i dati e la logica dell'hackathon, l'oggetto
 | Sottopackage | Stereotipo | Contenuto |
 |---|---|---|
 | `hEntity/` | Entity | `HackathonDao`, `ModeratoreDao`, `HackathonPubblicoRecord`, `HackathonDettaglioRecord`, `StatoHackathon`, `NuovoHackathon` (+ `Builder`) |
-| `hControl/` | Control | `FaseHackathon` e le quattro fasi concrete (pattern State) |
+| `hControl/` | Control | `FaseHackathon` e le quattro fasi concrete (pattern State); `NotificatoreHackathon`, `OsservatoreHackathon`, `EventoHackathon` e due osservatori (pattern Observer) |
 
 ## Dati
 - `HackathonPubblicoRecord`: informazioni visibili a tutti (nome, stato, date, luogo, premio in euro, dimensione massima del team).
@@ -41,4 +41,22 @@ Le fasi non hanno dati propri: ne esiste un'istanza sola per stato. La classe as
 |---|---|---|
 | **Builder** | ✅ | `NuovoHackathon`, `NuovoHackathon.Builder`; director in `organizzatore` |
 | **State** | ✅ | `FaseHackathon` e sottoclassi; contesto in `organizzatore` |
-| **Observer** | iterazione 3 | notifiche ai partecipanti per i cambi di stato e la proclamazione |
+| **Observer** | ✅ | `NotificatoreHackathon` (soggetto), `OsservatoreHackathon`, `EventoHackathon`, osservatori `NotificaPartecipanti`, `NotificaVincitore` e `organizzatore.ErogazionePremio` |
+
+## Pattern Observer
+Comunica gli aggiornamenti dell'hackathon a chi è interessato, senza che chi genera l'aggiornamento conosca i destinatari.
+
+| Ruolo | Classe |
+|---|---|
+| Subject | `NotificatoreHackathon`: `registra`, `rimuovi`, `notifica` |
+| Observer | `OsservatoreHackathon.aggiorna(EventoHackathon)` |
+| ConcreteObserver | `NotificaPartecipanti`, `NotificaVincitore`, `organizzatore.oRControl.ErogazionePremio` |
+| Dato dell'evento | `EventoHackathon` (`CAMBIO_STATO` o `VINCITORE_PROCLAMATO`) |
+
+Chi genera eventi:
+- `LogicaAvanzamentoHackathon` → `CAMBIO_STATO` dopo ogni avanzamento;
+- `LogicaProclamazione` → `VINCITORE_PROCLAMATO` dopo la proclamazione.
+
+All'avvio Spring passa al costruttore del soggetto tutti i bean che implementano `OsservatoreHackathon`: aggiungere una reazione nuova, per esempio una mail, vuol dire scrivere un nuovo osservatore senza modificare altro.
+
+Le notifiche si salvano nella tabella `notifica`, perché la CLI non riceve messaggi in tempo reale: l'utente le legge con *Visualizza notifiche* (`utenteRegistrato`).

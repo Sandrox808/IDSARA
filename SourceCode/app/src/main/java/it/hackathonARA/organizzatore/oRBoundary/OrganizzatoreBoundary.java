@@ -9,7 +9,9 @@ import it.hackathonARA.hackathon.hEntity.StatoHackathon;
 import it.hackathonARA.organizzatore.oRControl.DatiNuovoHackathon;
 import it.hackathonARA.organizzatore.oRControl.LogicaAvanzamentoHackathon;
 import it.hackathonARA.organizzatore.oRControl.LogicaCreazioneHackathon;
+import it.hackathonARA.organizzatore.oRControl.LogicaProclamazione;
 import it.hackathonARA.organizzatore.oRControl.LogicaStaffHackathon;
+import it.hackathonARA.team.tEntity.TeamRecord;
 import it.hackathonARA.utenteRegistrato.uREntity.UtenteInfoPubblicheRecord;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +31,7 @@ public class OrganizzatoreBoundary {
     private final LogicaCreazioneHackathon logicaCreazione;
     private final LogicaStaffHackathon logicaStaff;
     private final LogicaAvanzamentoHackathon logicaAvanzamento;
+    private final LogicaProclamazione logicaProclamazione;
 
     /**
      * Crea la Boundary. Le dipendenze sono fornite da Spring.
@@ -36,13 +39,16 @@ public class OrganizzatoreBoundary {
      * @supporto Costruttore.
      * @param logicaCreazione   logica di creazione degli hackathon
      * @param logicaStaff       logica di gestione dello staff
-     * @param logicaAvanzamento logica di avanzamento dello stato
+     * @param logicaAvanzamento   logica di avanzamento dello stato
+     * @param logicaProclamazione logica di proclamazione del vincitore
      */
     public OrganizzatoreBoundary(LogicaCreazioneHackathon logicaCreazione, LogicaStaffHackathon logicaStaff,
-                                 LogicaAvanzamentoHackathon logicaAvanzamento) {
+                                 LogicaAvanzamentoHackathon logicaAvanzamento,
+                                 LogicaProclamazione logicaProclamazione) {
         this.logicaCreazione = logicaCreazione;
         this.logicaStaff = logicaStaff;
         this.logicaAvanzamento = logicaAvanzamento;
+        this.logicaProclamazione = logicaProclamazione;
     }
 
     /**
@@ -106,5 +112,25 @@ public class OrganizzatoreBoundary {
         return logicaAvanzamento.avanzaStato(
                 ValidazioneInput.richiediId(idUtente, "id utente"),
                 ValidazioneInput.richiediId(idHackathon, "id hackathon"));
+    }
+
+    /**
+     * Proclama il team vincitore e conclude l'hackathon. Partecipanti, vincitore e
+     * Sistema di Pagamento vengono avvisati dagli osservatori dell'hackathon.
+     *
+     * @principale UC Proclama vincitore.
+     * @param idUtente    id dell'utente autenticato, Organizzatore dell'hackathon
+     * @param idHackathon id dell'hackathon
+     * @param idTeam      id del team vincitore
+     * @return il team vincitore
+     * @throws DatiNonValidiException           se un id non è valido
+     * @throws RisorsaNonTrovataException       se l'hackathon o il team non esistono
+     * @throws OperazioneNonConsentitaException se la proclamazione non è consentita
+     */
+    public TeamRecord proclamaVincitore(int idUtente, int idHackathon, int idTeam) {
+        return logicaProclamazione.proclamaVincitore(
+                ValidazioneInput.richiediId(idUtente, "id utente"),
+                ValidazioneInput.richiediId(idHackathon, "id hackathon"),
+                ValidazioneInput.richiediId(idTeam, "id team"));
     }
 }

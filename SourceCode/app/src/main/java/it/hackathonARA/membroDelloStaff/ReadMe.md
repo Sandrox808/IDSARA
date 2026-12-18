@@ -1,14 +1,21 @@
 # Package `membroDelloStaff`
 
-Responsabilità del **Membro dello Staff** e delle sue specializzazioni: Mentore (classe `31`), Giudice (`32`), Organizzatore (`33`).
+Responsabilità comuni al **Membro dello Staff**, cioè a tutte le sue specializzazioni: Mentore (classe `31`), Giudice (`32`), Organizzatore (`33`). Le responsabilità specifiche stanno nei package `organizzatore`, `giudice` e `mentore`.
 
-> Non ancora implementato: è previsto nelle prossime iterazioni.
+## Responsabilità
 
-## Responsabilità previste
-- **Membro dello Staff**: consultare tutti gli hackathon; accedere alle sottomissioni degli hackathon a cui è assegnato.
-- **Organizzatore**: creare hackathon (con Giudice e Mentori), aggiungere Mentori, gestire le segnalazioni, proclamare il team vincitore e avviare il pagamento del premio.
-- **Mentore**: visualizzare le richieste di supporto, proporre call tramite il Calendar esterno, segnalare un team all'Organizzatore.
-- **Giudice**: visualizzare le sottomissioni e valutarle con un giudizio scritto e un punteggio da 0 a 10.
+| Caso d'uso | Boundary | Control |
+|---|---|---|
+| Consulta hackathon (tutti) | `elencaHackathon` | `utenteVisitatore.LogicaConsultazioneHackathon` |
+| Visualizza hackathon assegnati | `visualizzaHackathonAssegnati` | `LogicaConsultazioneStaff` |
+| Visualizza sottomissioni | `visualizzaSottomissioni` | `LogicaConsultazioneStaff` |
 
-## Struttura prevista
-Come gli altri attori: `mSBoundary`, `mSControl`, `mSEntity`. I cambi di stato dell'hackathon sono candidati al pattern **State**, i servizi esterni (Calendar, Pagamento) al pattern **Adapter**.
+## Struttura
+- `mSBoundary/MembroDelloStaffBoundary`: punto di ingresso comune allo staff.
+- `mSControl/LogicaConsultazioneStaff`: consultazioni riservate allo staff; la usa anche `GiudiceBoundary`.
+- `mSEntity/`: vuoto; i dati stanno nei package di componente `hackathon` e `sottomissione`.
+
+## Regole
+- Lo staff vede l'elenco di **tutti** gli hackathon, come il Visitatore.
+- Le sottomissioni si vedono **solo** per gli hackathon a cui si è assegnati: come Organizzatore (`hackathon.organizzatore`), Giudice (`hackathon.giudice`) o Mentore (tabella `moderatore`). Il controllo è `VerificaRuolo.richiediStaffDelHackathon`.
+- Ogni account dello staff ha un solo ruolo; Giudici e Mentori sono assegnati a un solo hackathon, l'Organizzatore a tutti quelli che crea.

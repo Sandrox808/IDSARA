@@ -12,11 +12,12 @@ Responsabilità dell'**Utente Registrato**: gestisce la propria partecipazione a
 | Accetta invito | `accettaInvito` | `LogicaInviti.accettaInvito` |
 | Rifiuta invito | `rifiutaInvito` | `LogicaInviti.rifiutaInvito` |
 | Consulta dettaglio hackathon | `visualizzaDettaglioHackathon` | `LogicaHackathonUtente` |
+| Visualizza notifiche | `visualizzaNotifiche` | `LogicaNotifiche` |
 
 ## Struttura
 - `uRBoundary/UtenteRegistratoBoundary`: punto di ingresso. Ogni metodo riceve l'id dell'utente autenticato, che in futuro verrà letto dal token JWT.
 - `uRControl/`: logica dei team, degli inviti e della consultazione completa.
-- `uREntity/`: `UtenteDao` e `InvitoDao`, con i relativi record.
+- `uREntity/`: `UtenteDao`, `InvitoDao` e `NotificaDao`, con i relativi record. Le notifiche sono scritte dagli osservatori dell'hackathon (pattern Observer) e valgono per ogni utente registrato, staff compreso.
 
 ## Regole
 - **Un solo team per utente.** È garantito sia dal codice (classe `10` obbligatoria) sia dal database (chiave primaria di `membri_team` su `id_utente`).
