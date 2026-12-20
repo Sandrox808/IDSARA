@@ -141,4 +141,28 @@ class FaseHackathonTest {
         assertThatThrownBy(() -> FaseHackathon.di(StatoHackathon.CONCLUSO).verificaAggiuntaMentore())
                 .isInstanceOf(OperazioneNonConsentitaException.class);
     }
+
+    @ParameterizedTest
+    @EnumSource(StatoHackathon.class)
+    void supportoSoloInCorso(StatoHackathon stato) {
+        FaseHackathon fase = FaseHackathon.di(stato);
+        if (stato == StatoHackathon.IN_CORSO) {
+            assertThatCode(fase::verificaSupporto).doesNotThrowAnyException();
+        } else {
+            assertThatThrownBy(fase::verificaSupporto)
+                    .isInstanceOf(OperazioneNonConsentitaException.class)
+                    .hasMessageContaining("in corso");
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(StatoHackathon.class)
+    void segnalazioniInOgniFaseTranneConclusa(StatoHackathon stato) {
+        FaseHackathon fase = FaseHackathon.di(stato);
+        if (stato == StatoHackathon.CONCLUSO) {
+            assertThatThrownBy(fase::verificaSegnalazione).isInstanceOf(OperazioneNonConsentitaException.class);
+        } else {
+            assertThatCode(fase::verificaSegnalazione).doesNotThrowAnyException();
+        }
+    }
 }

@@ -15,7 +15,7 @@ Registrazione e accesso stanno qui, e non in `utenteRegistrato`, perché li eseg
 ## Struttura
 - `uVBoundary/UtenteVisitatoreBoundary`: controlla il formato dell'input (mail, lunghezze, password di almeno 8 caratteri) e delega ai Control.
 - `uVControl/`: logica di registrazione, accesso e consultazione pubblica.
-- Non c'è un package Entity: il Visitatore non ha dati propri. Usa `UtenteDao` (package `utenteRegistrato`) e `HackathonDao` (package `condiviso`).
+- Non c'è un package Entity: il Visitatore non ha dati propri. Usa `UtenteDao` (package `utenteRegistrato`) e `HackathonDao` (package `hackathon`).
 
 ## Regole
 - La mail viene salvata in minuscolo e deve essere unica (vincolo `utente_mail_key`).

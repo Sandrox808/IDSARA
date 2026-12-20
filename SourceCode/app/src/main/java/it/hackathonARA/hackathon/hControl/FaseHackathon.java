@@ -23,11 +23,11 @@ import java.time.OffsetDateTime;
  *
  * <table>
  *   <caption>Operazioni consentite per fase</caption>
- *   <tr><th>Fase</th><th>Iscrizione</th><th>Consegna</th><th>Valutazione</th><th>Nuovi mentori</th><th>Avanza a</th></tr>
- *   <tr><td>{@link FaseIscrizione}</td><td>sì, fino alla scadenza</td><td>no</td><td>no</td><td>sì</td><td>in corso, dopo la scadenza iscrizioni</td></tr>
- *   <tr><td>{@link FaseInCorso}</td><td>no</td><td>sì, fino alla data di fine</td><td>no</td><td>sì</td><td>in valutazione, dopo la data di fine</td></tr>
- *   <tr><td>{@link FaseValutazione}</td><td>no</td><td>no</td><td>sì</td><td>sì</td><td>concluso, solo con la proclamazione</td></tr>
- *   <tr><td>{@link FaseConclusa}</td><td>no</td><td>no</td><td>no</td><td>no</td><td>nessuno</td></tr>
+ *   <tr><th>Fase</th><th>Iscrizione</th><th>Consegna</th><th>Supporto</th><th>Valutazione</th><th>Nuovi mentori e segnalazioni</th><th>Avanza a</th></tr>
+ *   <tr><td>{@link FaseIscrizione}</td><td>sì, fino alla scadenza</td><td>no</td><td>no</td><td>no</td><td>sì</td><td>in corso, dopo la scadenza iscrizioni</td></tr>
+ *   <tr><td>{@link FaseInCorso}</td><td>no</td><td>sì, fino alla data di fine</td><td>sì</td><td>no</td><td>sì</td><td>in valutazione, dopo la data di fine</td></tr>
+ *   <tr><td>{@link FaseValutazione}</td><td>no</td><td>no</td><td>no</td><td>sì</td><td>sì</td><td>concluso, solo con la proclamazione</td></tr>
+ *   <tr><td>{@link FaseConclusa}</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td><td>nessuno</td></tr>
  * </table>
  *
  * @bce Control
@@ -113,6 +113,28 @@ public abstract sealed class FaseHackathon permits FaseIscrizione, FaseInCorso, 
      * @throws OperazioneNonConsentitaException se l'aggiunta non è consentita
      */
     public void verificaAggiuntaMentore() {
+        // Consentita per impostazione predefinita: solo la fase conclusa la vieta.
+    }
+
+    /**
+     * Verifica che si possano chiedere e gestire richieste di supporto (richiesta del
+     * team, proposta di call del Mentore). Il supporto serve mentre i team lavorano.
+     *
+     * @principale Pattern State: operazione dipendente dallo stato, UC Invia richiesta di supporto e Proponi call.
+     * @throws OperazioneNonConsentitaException se il supporto non è consentito
+     */
+    public void verificaSupporto() {
+        throw vietata("Il supporto dei Mentori è disponibile solo mentre l'hackathon è in corso");
+    }
+
+    /**
+     * Verifica che un Mentore possa segnalare un team all'Organizzatore.
+     * Consentito in ogni fase tranne quella conclusa.
+     *
+     * @principale Pattern State: operazione dipendente dallo stato, UC Segnala team.
+     * @throws OperazioneNonConsentitaException se la segnalazione non è consentita
+     */
+    public void verificaSegnalazione() {
         // Consentita per impostazione predefinita: solo la fase conclusa la vieta.
     }
 

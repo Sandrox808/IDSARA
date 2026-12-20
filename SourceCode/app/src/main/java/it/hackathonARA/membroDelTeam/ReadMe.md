@@ -13,11 +13,14 @@ Responsabilità del **Membro del Team**: un Utente Registrato che appartiene a u
 | Aggiorna sottomissione | `aggiornaSottomissione` | `LogicaSottomissione` |
 | Visualizza sottomissione | `visualizzaSottomissione` | `LogicaSottomissione` |
 | Visualizza team | `visualizzaMioTeam` | `LogicaMioTeam` |
+| Invia richiesta di supporto | `inviaRichiestaSupporto` | `LogicaRichiestaSupporto` |
+| Visualizza richieste di supporto del team | `visualizzaRichiesteSupporto` | `LogicaRichiestaSupporto` |
+| Visualizza call di supporto | `visualizzaCallSupporto` | `LogicaRichiestaSupporto` |
 
 ## Struttura
 - `mTBoundary/MembroDelTeamBoundary`: punto di ingresso. Ogni metodo riceve l'id dell'utente autenticato.
-- `mTControl/`: logica di iscrizione, sottomissioni e consultazione del team.
-- `mTEntity/`: vuoto per ora; ospiterà le richieste di supporto (iterazione 2).
+- `mTControl/`: logica di iscrizione, sottomissioni, consultazione del team e richieste di supporto.
+- `mTEntity/`: vuoto; le richieste di supporto e le call stanno in `mentore/mEEntity`, perché il Mentore è chi le gestisce.
 - Team e iscrizioni stanno nel package di componente `team`, le sottomissioni in `sottomissione`, gli hackathon in `hackathon`.
 
 ## Regole
@@ -39,3 +42,10 @@ Le scadenze si confrontano con un `Clock` iniettato da Spring, così i test poss
 ## Note
 - I cambi di stato dell'hackathon spettano all'Organizzatore (`avanzaStato`). Le regole su iscrizione e consegna sono decise dalla fase corrente dell'hackathon (pattern State, package `hackathon`).
 - Il voto è visibile nella sottomissione appena il Giudice lo assegna. Se deve restare nascosto fino a `CONCLUSO`, va aggiunto un controllo in `LogicaSottomissione`.
+
+**Richiesta di supporto**, consentita solo se:
+- il team è iscritto all'hackathon;
+- l'hackathon è **in corso** (lo decide la fase, pattern State);
+- la descrizione non è vuota e non supera i 2000 caratteri.
+
+I Mentori dell'hackathon ricevono una notifica. Quando un Mentore propone una call, i membri del team ricevono una notifica con data e link e la ritrovano con *Visualizza call di supporto*.

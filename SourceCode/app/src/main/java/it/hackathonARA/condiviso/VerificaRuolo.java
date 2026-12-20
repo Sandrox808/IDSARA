@@ -118,6 +118,26 @@ public class VerificaRuolo {
     }
 
     /**
+     * Verifica che l'utente sia un Mentore assegnato all'hackathon indicato.
+     *
+     * @supporto Controllo di ruolo per i casi d'uso del Mentore.
+     * @param idUtente    id dell'utente autenticato
+     * @param idHackathon id dell'hackathon
+     * @throws RisorsaNonTrovataException       se l'utente o l'hackathon non esistono
+     * @throws OperazioneNonConsentitaException se l'utente non è un Mentore di quell'hackathon
+     */
+    public void richiediMentoreDelHackathon(int idUtente, int idHackathon) {
+        richiediClasse(idUtente, ClasseUtente.MENTORE, "Operazione riservata ai Mentori.");
+        if (hackathonDao.trovaOrganizzatore(idHackathon).isEmpty()) {
+            throw new RisorsaNonTrovataException("Hackathon non trovato.");
+        }
+        // Un account Mentore ha solo quel ruolo: essere nello staff vuol dire essere in moderatore.
+        if (!hackathonDao.eStaff(idUtente, idHackathon)) {
+            throw new OperazioneNonConsentitaException("Non sei un Mentore di questo hackathon.");
+        }
+    }
+
+    /**
      * Verifica che l'utente sia l'Organizzatore di uno specifico hackathon.
      * Un Organizzatore può gestire solo gli hackathon che ha creato.
      *

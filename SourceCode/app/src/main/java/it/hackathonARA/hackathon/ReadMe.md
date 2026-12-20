@@ -21,17 +21,20 @@ Package di **componente**: contiene i dati e la logica dell'hackathon, l'oggetto
 
 Ogni operazione è **vietata per impostazione predefinita** e ogni fase consente solo le sue:
 
-| Fase | Iscrizione | Consegna | Valutazione | Nuovi mentori | Avanza a |
-|---|---|---|---|---|---|
-| in iscrizione | fino alla scadenza | – | – | ✔ | in corso, dopo la scadenza iscrizioni |
-| in corso | – | fino alla data di fine | – | ✔ | in valutazione, dopo la data di fine |
-| in valutazione | – | – | ✔ | ✔ | concluso, solo con la proclamazione |
-| conclusa | – | – | – | – | – |
+| Fase | Iscrizione | Consegna | Supporto | Valutazione | Nuovi mentori e segnalazioni | Avanza a |
+|---|---|---|---|---|---|---|
+| in iscrizione | fino alla scadenza | – | – | – | ✔ | in corso, dopo la scadenza iscrizioni |
+| in corso | – | fino alla data di fine | ✔ | – | ✔ | in valutazione, dopo la data di fine |
+| in valutazione | – | – | – | ✔ | ✔ | concluso, solo con la proclamazione |
+| conclusa | – | – | – | – | – | – |
 
 Chi usa le fasi:
 - `LogicaIscrizioneHackathon` e `LogicaSottomissione` (membro del team) chiedono alla fase se iscrizione e consegna sono consentite, invece di confrontare lo stato a mano;
 - `LogicaAvanzamentoHackathon` (organizzatore) è il **contesto**: delega la transizione alla fase corrente;
-- `LogicaStaffHackathon` (organizzatore) chiede se si possono aggiungere Mentori.
+- `LogicaStaffHackathon` (organizzatore) chiede se si possono aggiungere Mentori;
+- `LogicaRichiestaSupporto` (membro del team) e `LogicaSupporto` (mentore) chiedono se il supporto è consentito;
+- `LogicaSegnalazione` (mentore) chiede se si può segnalare un team;
+- `LogicaValutazione` (giudice) e `LogicaProclamazione` (organizzatore) chiedono se si può valutare o concludere.
 
 Le fasi non hanno dati propri: ne esiste un'istanza sola per stato. La classe astratta è `sealed`, quindi le fasi possibili sono esattamente quattro.
 

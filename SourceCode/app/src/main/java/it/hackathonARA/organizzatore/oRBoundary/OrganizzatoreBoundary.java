@@ -10,6 +10,8 @@ import it.hackathonARA.organizzatore.oRControl.DatiNuovoHackathon;
 import it.hackathonARA.organizzatore.oRControl.LogicaAvanzamentoHackathon;
 import it.hackathonARA.organizzatore.oRControl.LogicaCreazioneHackathon;
 import it.hackathonARA.organizzatore.oRControl.LogicaProclamazione;
+import it.hackathonARA.organizzatore.oRControl.LogicaSegnalazioni;
+import it.hackathonARA.mentore.mEEntity.SegnalazioneRecord;
 import it.hackathonARA.organizzatore.oRControl.LogicaStaffHackathon;
 import it.hackathonARA.team.tEntity.TeamRecord;
 import it.hackathonARA.utenteRegistrato.uREntity.UtenteInfoPubblicheRecord;
@@ -32,6 +34,7 @@ public class OrganizzatoreBoundary {
     private final LogicaStaffHackathon logicaStaff;
     private final LogicaAvanzamentoHackathon logicaAvanzamento;
     private final LogicaProclamazione logicaProclamazione;
+    private final LogicaSegnalazioni logicaSegnalazioni;
 
     /**
      * Crea la Boundary. Le dipendenze sono fornite da Spring.
@@ -41,14 +44,17 @@ public class OrganizzatoreBoundary {
      * @param logicaStaff       logica di gestione dello staff
      * @param logicaAvanzamento   logica di avanzamento dello stato
      * @param logicaProclamazione logica di proclamazione del vincitore
+     * @param logicaSegnalazioni  logica di gestione delle segnalazioni
      */
     public OrganizzatoreBoundary(LogicaCreazioneHackathon logicaCreazione, LogicaStaffHackathon logicaStaff,
                                  LogicaAvanzamentoHackathon logicaAvanzamento,
-                                 LogicaProclamazione logicaProclamazione) {
+                                 LogicaProclamazione logicaProclamazione,
+                                 LogicaSegnalazioni logicaSegnalazioni) {
         this.logicaCreazione = logicaCreazione;
         this.logicaStaff = logicaStaff;
         this.logicaAvanzamento = logicaAvanzamento;
         this.logicaProclamazione = logicaProclamazione;
+        this.logicaSegnalazioni = logicaSegnalazioni;
     }
 
     /**
@@ -132,5 +138,38 @@ public class OrganizzatoreBoundary {
                 ValidazioneInput.richiediId(idUtente, "id utente"),
                 ValidazioneInput.richiediId(idHackathon, "id hackathon"),
                 ValidazioneInput.richiediId(idTeam, "id team"));
+    }
+
+    /**
+     * Elenca le segnalazioni inviate dai Mentori per un proprio hackathon.
+     *
+     * @principale UC Visualizza segnalazioni.
+     * @param idUtente    id dell'utente autenticato, Organizzatore dell'hackathon
+     * @param idHackathon id dell'hackathon
+     * @return le segnalazioni, prima le aperte
+     * @throws DatiNonValidiException           se un id non è valido
+     * @throws RisorsaNonTrovataException       se l'hackathon non esiste
+     * @throws OperazioneNonConsentitaException se l'utente non è l'Organizzatore dell'hackathon
+     */
+    public List<SegnalazioneRecord> visualizzaSegnalazioni(int idUtente, int idHackathon) {
+        return logicaSegnalazioni.visualizzaSegnalazioni(
+                ValidazioneInput.richiediId(idUtente, "id utente"),
+                ValidazioneInput.richiediId(idHackathon, "id hackathon"));
+    }
+
+    /**
+     * Segna una segnalazione come gestita.
+     *
+     * @principale UC Gestisci segnalazione.
+     * @param idUtente       id dell'utente autenticato, Organizzatore dell'hackathon
+     * @param idSegnalazione id della segnalazione
+     * @throws DatiNonValidiException           se un id non è valido
+     * @throws RisorsaNonTrovataException       se la segnalazione non esiste
+     * @throws OperazioneNonConsentitaException se l'utente non è l'Organizzatore o la segnalazione è già gestita
+     */
+    public void gestisciSegnalazione(int idUtente, int idSegnalazione) {
+        logicaSegnalazioni.gestisciSegnalazione(
+                ValidazioneInput.richiediId(idUtente, "id utente"),
+                ValidazioneInput.richiediId(idSegnalazione, "id segnalazione"));
     }
 }

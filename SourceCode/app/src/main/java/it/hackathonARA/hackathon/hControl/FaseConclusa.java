@@ -42,4 +42,14 @@ public final class FaseConclusa extends FaseHackathon {
     public void verificaAggiuntaMentore() {
         throw vietata("Non si possono aggiungere Mentori a un hackathon concluso");
     }
+
+    /**
+     * Un hackathon concluso non accetta più segnalazioni.
+     *
+     * @principale Pattern State: operazione vietata in questa fase, UC Segnala team.
+     */
+    @Override
+    public void verificaSegnalazione() {
+        throw vietata("Non si possono segnalare team di un hackathon concluso");
+    }
 }

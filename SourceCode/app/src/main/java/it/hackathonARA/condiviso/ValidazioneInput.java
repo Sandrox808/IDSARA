@@ -2,6 +2,7 @@ package it.hackathonARA.condiviso;
 
 import it.hackathonARA.condiviso.eccezioni.DatiNonValidiException;
 
+import java.time.OffsetDateTime;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -34,6 +35,9 @@ public final class ValidazioneInput {
 
     /** Lunghezza massima del giudizio scritto del Giudice: la traccia chiede un "breve giudizio". */
     public static final int LUNGHEZZA_GIUDIZIO = 2_000;
+
+    /** Lunghezza massima della descrizione di una richiesta di supporto o di una segnalazione. */
+    public static final int LUNGHEZZA_DESCRIZIONE = 2_000;
 
     /** Voto minimo che il Giudice può assegnare. */
     public static final int VOTO_MINIMO = 0;
@@ -137,6 +141,22 @@ public final class ValidazioneInput {
                     "Il voto deve essere compreso tra " + VOTO_MINIMO + " e " + VOTO_MASSIMO + ".");
         }
         return voto;
+    }
+
+    /**
+     * Controlla che una data e ora sia presente.
+     *
+     * @supporto Controllo di formato.
+     * @param valore    data e ora inserita
+     * @param nomeCampo nome del campo, per il messaggio di errore
+     * @return la data invariata
+     * @throws DatiNonValidiException se la data manca
+     */
+    public static OffsetDateTime richiediDataOra(OffsetDateTime valore, String nomeCampo) {
+        if (valore == null) {
+            throw new DatiNonValidiException("Il campo '" + nomeCampo + "' è obbligatorio.");
+        }
+        return valore;
     }
 
     /**

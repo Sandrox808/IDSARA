@@ -75,6 +75,45 @@ public class NotificaDao {
     }
 
     /**
+     * Scrive una notifica a tutti i Mentori di un hackathon, per esempio quando arriva una richiesta di supporto.
+     *
+     * @supporto Scrittura.
+     * @param idHackathon id dell'hackathon
+     * @param messaggio   testo della notifica
+     * @return il numero di notifiche scritte
+     */
+    public int notificaMentori(int idHackathon, String messaggio) {
+        return jdbc.sql("""
+                        INSERT INTO notifica (id_destinatario, id_hackathon, messaggio)
+                        SELECT m.id_utente, :idHackathon, :messaggio
+                        FROM moderatore m
+                        WHERE m.id_hackathon = :idHackathon
+                        """)
+                .param("idHackathon", idHackathon)
+                .param("messaggio", messaggio)
+                .update();
+    }
+
+    /**
+     * Scrive una notifica a un singolo utente, per esempio all'Organizzatore che riceve una segnalazione.
+     *
+     * @supporto Scrittura.
+     * @param idDestinatario id dell'utente che riceve la notifica
+     * @param idHackathon    hackathon a cui si riferisce
+     * @param messaggio      testo della notifica
+     */
+    public void notificaUtente(int idDestinatario, int idHackathon, String messaggio) {
+        jdbc.sql("""
+                        INSERT INTO notifica (id_destinatario, id_hackathon, messaggio)
+                        VALUES (:idDestinatario, :idHackathon, :messaggio)
+                        """)
+                .param("idDestinatario", idDestinatario)
+                .param("idHackathon", idHackathon)
+                .param("messaggio", messaggio)
+                .update();
+    }
+
+    /**
      * Elenca le notifiche di un utente, dalla più recente.
      *
      * @principale Entity, UC Visualizza notifiche.

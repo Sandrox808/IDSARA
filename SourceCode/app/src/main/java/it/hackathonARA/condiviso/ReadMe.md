@@ -2,15 +2,15 @@
 
 Logica di **verifica e controllo** usata da più attori: validazione dell'input, controllo dei ruoli ed eccezioni di dominio.
 
-Il package non contiene dati: le entity stanno nel package dell'attore che le possiede (`utenteRegistrato`) o nel package del componente a cui appartengono (`hackathon`, `team`, `sottomissione`).
+Il package non contiene dati: le entity stanno nel package dell'attore che le possiede (`utenteRegistrato`, `mentore`) o nel package del componente a cui appartengono (`hackathon`, `team`, `sottomissione`).
 
 ## Contenuto
 
 | Elemento | Stereotipo | Descrizione |
 |---|---|---|
 | `ClasseUtente` | supporto | Codici della colonna `utente.class` (0, 10, 20, 31, 32, 33), usati nei controlli di ruolo |
-| `VerificaRuolo` | Control | Controlli comuni sul ruolo di chi esegue un'operazione |
-| `ValidazioneInput` | supporto | Controlli di formato usati dalle Boundary |
+| `VerificaRuolo` | Control | Controlli comuni sul ruolo di chi esegue un'operazione: utente, membro di un team, staff, Organizzatore, Giudice o Mentore di un hackathon |
+| `ValidazioneInput` | supporto | Controlli di formato usati dalle Boundary: testi e lunghezze massime, mail, password, id, voto 0–10, date |
 | `eccezioni/` | supporto | Eccezioni di dominio, una per ogni tipo di errore |
 
 ## Eccezioni
@@ -19,7 +19,7 @@ Il package non contiene dati: le entity stanno nel package dell'attore che le po
 |---|---|---|
 | `DatiNonValidiException` | Campo vuoto, troppo lungo, mail non valida | 400 |
 | `CredenzialiNonValideException` | Accesso con mail o password errate | 401 |
-| `RisorsaNonTrovataException` | Utente, team, hackathon, invito non esistenti | 404 |
+| `RisorsaNonTrovataException` | Utente, team, hackathon, invito, richiesta o segnalazione non esistenti | 404 |
 | `OperazioneNonConsentitaException` | Ruolo sbagliato, scadenza passata, duplicati | 403 / 409 |
 
 ## Convenzioni del progetto

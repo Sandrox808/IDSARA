@@ -10,7 +10,8 @@ Responsabilità dell'**Organizzatore** (classe `33`): crea gli hackathon, ne sce
 | Aggiungi mentore | `aggiungiMentore` | `LogicaStaffHackathon` | State | ✅ |
 | Avanza stato | `avanzaStato` | `LogicaAvanzamentoHackathon` | State | ✅ |
 | Proclama vincitore | `proclamaVincitore` | `LogicaProclamazione` | State + Observer | ✅ |
-| Gestisci segnalazioni | | | | iterazione 4 |
+| Visualizza segnalazioni | `visualizzaSegnalazioni` | `LogicaSegnalazioni` | – | ✅ |
+| Gestisci segnalazione | `gestisciSegnalazione` | `LogicaSegnalazioni` | – | ✅ |
 
 ## Struttura
 - `oRBoundary/OrganizzatoreBoundary`: punto di ingresso. Ogni metodo riceve l'id dell'utente autenticato; le mail dello staff vengono controllate e messe in minuscolo.
@@ -18,6 +19,7 @@ Responsabilità dell'**Organizzatore** (classe `33`): crea gli hackathon, ne sce
 - `oRControl/LogicaCreazioneHackathon`: **director** del pattern Builder.
 - `oRControl/LogicaStaffHackathon`: aggiunta di Mentori dopo la creazione.
 - `oRControl/LogicaAvanzamentoHackathon`: **contesto** del pattern State.
+- `oRControl/LogicaSegnalazioni`: segnalazioni ricevute dai Mentori; le segnalazioni stanno in `mentore/mEEntity`.
 - `oREntity/`: vuoto; i dati dell'hackathon stanno nel package di componente `hackathon`.
 
 ## Pattern Builder: *Crea hackathon*
@@ -84,3 +86,6 @@ Osservatori che reagiscono alla proclamazione:
 `oRBoundary/SistemaPagamento` è l'interfaccia verso il servizio esterno (Boundary di un attore esterno). Oggi la implementa `PagamentoSimulato`, che scrive il pagamento nel log e restituisce una transazione `SIM-…`. Un servizio reale si collegherà con un adattatore che implementa la stessa interfaccia.
 
 Tutto avviene nella stessa transazione: se un osservatore fallisce, per esempio il pagamento, la proclamazione viene annullata.
+
+## Segnalazioni
+I Mentori segnalano i team all'Organizzatore, che riceve una notifica. L'Organizzatore vede le segnalazioni dei propri hackathon, prima quelle aperte, e le segna come **gestite**: il Mentore che ha segnalato riceve una notifica. Una segnalazione si gestisce una volta sola; l'aggiornamento è condizionato allo stato aperta, quindi due richieste contemporanee non la gestiscono due volte.

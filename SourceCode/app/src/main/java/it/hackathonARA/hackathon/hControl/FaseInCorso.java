@@ -61,6 +61,16 @@ public final class FaseInCorso extends FaseHackathon {
      * @return la fase di valutazione
      * @throws OperazioneNonConsentitaException se la data di fine non è ancora passata
      */
+    /**
+     * Durante l'hackathon i team possono chiedere supporto e i Mentori proporre call.
+     *
+     * @principale Pattern State: operazione consentita in questa fase, UC Invia richiesta di supporto e Proponi call.
+     */
+    @Override
+    public void verificaSupporto() {
+        // Consentito.
+    }
+
     @Override
     public FaseHackathon avanza(HackathonPubblicoRecord hackathon, OffsetDateTime adesso) {
         if (!adesso.isAfter(hackathon.dataFine())) {
