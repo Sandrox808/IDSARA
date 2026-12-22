@@ -10,7 +10,9 @@ import it.hackathonARA.hackathon.hEntity.StatoHackathon;
 import it.hackathonARA.membroDelloStaff.mSControl.LogicaConsultazioneStaff;
 import it.hackathonARA.sottomissione.sEntity.SottomissioneDao;
 import it.hackathonARA.sottomissione.sEntity.SottomissioneRecord;
+import it.hackathonARA.team.tEntity.IscrizioneDao;
 import it.hackathonARA.team.tEntity.TeamDao;
+import it.hackathonARA.team.tEntity.TeamRecord;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaNotifiche;
 import it.hackathonARA.utenteRegistrato.uREntity.NotificaDao;
 import it.hackathonARA.utenteRegistrato.uREntity.NotificaRecord;
@@ -35,7 +37,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Test di valutazione del Giudice, consultazioni dello staff e lettura delle notifiche.
+ * Test di valutazione del Giudice, consultazioni dello staff (sottomissioni e team iscritti)
+ * e lettura delle notifiche.
  */
 class LogicaStaffEGiudiceTest {
 
@@ -51,11 +54,12 @@ class LogicaStaffEGiudiceTest {
     private final HackathonDao hackathonDao = mock(HackathonDao.class);
     private final SottomissioneDao sottomissioneDao = mock(SottomissioneDao.class);
     private final NotificaDao notificaDao = mock(NotificaDao.class);
+    private final IscrizioneDao iscrizioneDao = mock(IscrizioneDao.class);
     private final VerificaRuolo verificaRuolo = new VerificaRuolo(utenteDao, mock(TeamDao.class), hackathonDao);
 
     private final LogicaValutazione valutazione = new LogicaValutazione(verificaRuolo, hackathonDao, sottomissioneDao);
     private final LogicaConsultazioneStaff consultazione =
-            new LogicaConsultazioneStaff(verificaRuolo, hackathonDao, sottomissioneDao);
+            new LogicaConsultazioneStaff(verificaRuolo, hackathonDao, sottomissioneDao, iscrizioneDao);
     private final LogicaNotifiche notifiche = new LogicaNotifiche(verificaRuolo, notificaDao);
 
     private void esisteUtente(int id, ClasseUtente classe) {
@@ -146,6 +150,28 @@ class LogicaStaffEGiudiceTest {
         assertThatThrownBy(() -> consultazione.visualizzaHackathonAssegnati(ID_MEMBRO))
                 .isInstanceOf(OperazioneNonConsentitaException.class)
                 .hasMessageContaining("staff");
+    }
+
+    @Test
+    void loStaffVedeITeamIscrittiAiSuoiHackathon() {
+        esisteUtente(ID_MENTORE, ClasseUtente.MENTORE);
+        esisteHackathon(ID_HACKATHON, StatoHackathon.IN_CORSO, ID_GIUDICE);
+        when(hackathonDao.eStaff(ID_MENTORE, ID_HACKATHON)).thenReturn(true);
+        List<TeamRecord> attesi = List.of(new TeamRecord(ID_TEAM, "Alfa"), new TeamRecord(ID_TEAM + 1, "Beta"));
+        when(iscrizioneDao.elencaTeam(ID_HACKATHON)).thenReturn(attesi);
+
+        assertThat(consultazione.visualizzaTeamIscritti(ID_MENTORE, ID_HACKATHON)).isEqualTo(attesi);
+    }
+
+    @Test
+    void loStaffNonVedeITeamDiAltriHackathon() {
+        esisteUtente(ID_MENTORE, ClasseUtente.MENTORE);
+        esisteHackathon(ID_ALTRO_HACKATHON, StatoHackathon.IN_CORSO, ID_GIUDICE);
+        when(hackathonDao.eStaff(ID_MENTORE, ID_ALTRO_HACKATHON)).thenReturn(false);
+
+        assertThatThrownBy(() -> consultazione.visualizzaTeamIscritti(ID_MENTORE, ID_ALTRO_HACKATHON))
+                .isInstanceOf(OperazioneNonConsentitaException.class);
+        verify(iscrizioneDao, never()).elencaTeam(anyInt());
     }
 
     // ---------------------------------------------------------------- Notifiche

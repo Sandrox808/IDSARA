@@ -21,8 +21,8 @@ import java.util.List;
 /**
  * Punto di ingresso delle operazioni del Membro del Team.
  * <p>
- * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato, che con le API
- * REST verrà letto dal token JWT. Le operazioni dell'Utente Registrato (inviti,
+ * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato, letto dal token JWT
+ * da {@link MembroDelTeamController}. Le operazioni dell'Utente Registrato (inviti,
  * dettaglio hackathon) restano in
  * {@link it.hackathonARA.utenteRegistrato.uRBoundary.UtenteRegistratoBoundary}.
  *

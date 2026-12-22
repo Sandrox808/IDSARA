@@ -18,11 +18,15 @@ dependencies {
     // Accesso al database con JdbcClient: SQL scritto a mano, nessun ORM.
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
 
+    // API REST (Spring MVC + Jackson + Tomcat): la CLI in Go chiama questi endpoint.
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+
     // Driver PostgreSQL, serve solo a runtime.
     runtimeOnly("org.postgresql:postgresql")
 
     // JUnit 5, Mockito e AssertJ per i test.
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

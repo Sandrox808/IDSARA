@@ -22,8 +22,8 @@ import java.util.List;
 /**
  * Punto di ingresso delle operazioni dell'Organizzatore.
  * <p>
- * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato. Oggi lo passa
- * il chiamante; con le API REST verrà letto dal token JWT.
+ * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato, letto dal token JWT
+ * da {@link OrganizzatoreController}.
  *
  * @bce Boundary
  */

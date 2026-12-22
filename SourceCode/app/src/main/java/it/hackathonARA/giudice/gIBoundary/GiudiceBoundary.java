@@ -14,8 +14,8 @@ import java.util.List;
 /**
  * Punto di ingresso delle operazioni del Giudice.
  * <p>
- * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato; con le API REST
- * verrà letto dal token JWT. La consultazione delle sottomissioni è quella comune
+ * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato, letto dal token JWT da
+ * {@link GiudiceController}. La consultazione delle sottomissioni è quella comune
  * allo staff ({@link LogicaConsultazioneStaff}): il Giudice è un membro dello staff.
  *
  * @bce Boundary

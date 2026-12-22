@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
  * Logica di accesso: verifica le credenziali di un Visitatore e lo identifica come
  * Utente Registrato.
  * <p>
- * Il logout non ha logica lato server: con il token JWT previsto per la CLI, uscire
+ * Il logout non ha logica lato server: con il token JWT usato dalla CLI, uscire
  * significa che il client cancella il proprio token.
  *
  * @bce Control

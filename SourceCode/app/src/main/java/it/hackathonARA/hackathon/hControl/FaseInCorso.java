@@ -52,16 +52,6 @@ public final class FaseInCorso extends FaseHackathon {
     }
 
     /**
-     * Apre la valutazione, ma solo dopo la data di fine: prima toglierebbe ai team
-     * il tempo per consegnare.
-     *
-     * @principale Pattern State: transizione verso {@link FaseValutazione}, UC Avanza stato.
-     * @param hackathon hackathon da far avanzare
-     * @param adesso    data e ora attuali
-     * @return la fase di valutazione
-     * @throws OperazioneNonConsentitaException se la data di fine non è ancora passata
-     */
-    /**
      * Durante l'hackathon i team possono chiedere supporto e i Mentori proporre call.
      *
      * @principale Pattern State: operazione consentita in questa fase, UC Invia richiesta di supporto e Proponi call.
@@ -71,6 +61,16 @@ public final class FaseInCorso extends FaseHackathon {
         // Consentito.
     }
 
+    /**
+     * Apre la valutazione, ma solo dopo la data di fine: prima toglierebbe ai team
+     * il tempo per consegnare.
+     *
+     * @principale Pattern State: transizione verso {@link FaseValutazione}, UC Avanza stato.
+     * @param hackathon hackathon da far avanzare
+     * @param adesso    data e ora attuali
+     * @return la fase di valutazione
+     * @throws OperazioneNonConsentitaException se la data di fine non è ancora passata
+     */
     @Override
     public FaseHackathon avanza(HackathonPubblicoRecord hackathon, OffsetDateTime adesso) {
         if (!adesso.isAfter(hackathon.dataFine())) {

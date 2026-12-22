@@ -4,6 +4,7 @@ import it.hackathonARA.hackathon.hEntity.StatoHackathon;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.OptionalInt;
 
 /**
@@ -55,6 +56,26 @@ public class IscrizioneDao {
                 .param("idTeam", idTeam)
                 .param("idHackathon", idHackathon)
                 .update();
+    }
+
+    /**
+     * Elenca i team iscritti a un hackathon, in ordine alfabetico.
+     *
+     * @principale Entity, UC Visualizza team iscritti.
+     * @param idHackathon id dell'hackathon
+     * @return i team iscritti, lista vuota se non ce ne sono
+     */
+    public List<TeamRecord> elencaTeam(int idHackathon) {
+        return jdbc.sql("""
+                        SELECT t.id, t.nome_del_team
+                        FROM iscrizione i
+                        JOIN team t ON t.id = i.id_team
+                        WHERE i.id_hackathon = :idHackathon
+                        ORDER BY LOWER(t.nome_del_team)
+                        """)
+                .param("idHackathon", idHackathon)
+                .query((rs, numeroRiga) -> new TeamRecord(rs.getInt("id"), rs.getString("nome_del_team")))
+                .list();
     }
 
     /**

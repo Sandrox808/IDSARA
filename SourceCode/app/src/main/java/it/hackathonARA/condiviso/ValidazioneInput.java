@@ -48,6 +48,11 @@ public final class ValidazioneInput {
     /** Formato minimo di una mail: testo, chiocciola, dominio con almeno un punto. */
     private static final Pattern FORMATO_MAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
+    /**
+     * Classe di sole funzioni statiche: non va istanziata.
+     *
+     * @supporto Costruttore privato.
+     */
     private ValidazioneInput() {
     }
 
@@ -173,5 +178,22 @@ public final class ValidazioneInput {
             throw new DatiNonValidiException("Il campo '" + nomeCampo + "' deve essere un numero positivo.");
         }
         return id;
+    }
+
+    /**
+     * Controlla che un numero obbligatorio sia presente. Serve ai corpi JSON delle API REST,
+     * dove un campo numerico mancante arriva come {@code null} e non deve diventare 0 in silenzio.
+     *
+     * @supporto Controllo di formato.
+     * @param valore    numero ricevuto
+     * @param nomeCampo nome del campo, usato nel messaggio di errore
+     * @return il numero come {@code int}
+     * @throws DatiNonValidiException se il numero manca
+     */
+    public static int richiediNumero(Integer valore, String nomeCampo) {
+        if (valore == null) {
+            throw new DatiNonValidiException("Il campo '" + nomeCampo + "' è obbligatorio.");
+        }
+        return valore;
     }
 }

@@ -9,9 +9,11 @@ import it.hackathonARA.team.tEntity.TeamRecord;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaHackathonUtente;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaInviti;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaNotifiche;
+import it.hackathonARA.utenteRegistrato.uRControl.LogicaProfilo;
 import it.hackathonARA.utenteRegistrato.uRControl.LogicaTeam;
 import it.hackathonARA.utenteRegistrato.uREntity.InvitoRecord;
 import it.hackathonARA.utenteRegistrato.uREntity.NotificaRecord;
+import it.hackathonARA.utenteRegistrato.uREntity.UtenteInfoPubblicheRecord;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,8 +21,8 @@ import java.util.List;
 /**
  * Punto di ingresso delle operazioni dell'Utente Registrato.
  * <p>
- * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato. Oggi lo passa
- * il chiamante; con le API REST verrà letto dal token JWT, così che un utente non
+ * Ogni metodo riceve {@code idUtente}, l'id dell'utente autenticato, letto dal token JWT da
+ * {@link UtenteRegistratoController}, così che un utente non
  * possa agire al posto di un altro. Le operazioni pubbliche (elenco hackathon) si
  * trovano in {@link it.hackathonARA.utenteVisitatore.uVBoundary.UtenteVisitatoreBoundary}.
  *
@@ -33,6 +35,7 @@ public class UtenteRegistratoBoundary {
     private final LogicaInviti logicaInviti;
     private final LogicaHackathonUtente logicaHackathon;
     private final LogicaNotifiche logicaNotifiche;
+    private final LogicaProfilo logicaProfilo;
 
     /**
      * Crea la Boundary. Le dipendenze sono fornite da Spring.
@@ -42,13 +45,16 @@ public class UtenteRegistratoBoundary {
      * @param logicaInviti    logica degli inviti
      * @param logicaHackathon logica di consultazione completa degli hackathon
      * @param logicaNotifiche logica di lettura delle notifiche
+     * @param logicaProfilo   logica di lettura del profilo
      */
     public UtenteRegistratoBoundary(LogicaTeam logicaTeam, LogicaInviti logicaInviti,
-                                    LogicaHackathonUtente logicaHackathon, LogicaNotifiche logicaNotifiche) {
+                                    LogicaHackathonUtente logicaHackathon, LogicaNotifiche logicaNotifiche,
+                                    LogicaProfilo logicaProfilo) {
         this.logicaTeam = logicaTeam;
         this.logicaInviti = logicaInviti;
         this.logicaHackathon = logicaHackathon;
         this.logicaNotifiche = logicaNotifiche;
+        this.logicaProfilo = logicaProfilo;
     }
 
     /**
@@ -153,5 +159,18 @@ public class UtenteRegistratoBoundary {
      */
     public List<NotificaRecord> visualizzaNotifiche(int idUtente) {
         return logicaNotifiche.visualizzaNotifiche(ValidazioneInput.richiediId(idUtente, "id utente"));
+    }
+
+    /**
+     * Mostra i dati dell'utente autenticato, compreso il ruolo attuale.
+     *
+     * @principale UC Visualizza profilo.
+     * @param idUtente id dell'utente autenticato
+     * @return id, ruolo, nome pubblico e mail
+     * @throws DatiNonValidiException     se l'id non è valido
+     * @throws RisorsaNonTrovataException se l'utente non esiste
+     */
+    public UtenteInfoPubblicheRecord visualizzaProfilo(int idUtente) {
+        return logicaProfilo.visualizzaProfilo(ValidazioneInput.richiediId(idUtente, "id utente"));
     }
 }

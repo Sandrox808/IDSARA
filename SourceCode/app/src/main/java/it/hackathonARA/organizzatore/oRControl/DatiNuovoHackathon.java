@@ -9,7 +9,7 @@ import java.util.List;
  * <p>
  * Non sono ancora controllati: possono contenere valori mancanti o incoerenti.
  * Diventano un {@link it.hackathonARA.hackathon.hEntity.NuovoHackathon} valido solo
- * passando dal Builder. Con le API REST questo record sarà il corpo JSON della richiesta.
+ * passando dal Builder. Nelle API REST arriva dal corpo JSON della richiesta di creazione.
  * <p>
  * Giudice e Mentori si indicano per mail, come negli inviti ai team: l'Organizzatore
  * conosce la mail dei colleghi, non il loro id.

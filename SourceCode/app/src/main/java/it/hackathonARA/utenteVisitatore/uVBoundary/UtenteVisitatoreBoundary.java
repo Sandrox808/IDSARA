@@ -18,7 +18,7 @@ import java.util.List;
  * Punto di ingresso delle operazioni del Visitatore (utente non autenticato).
  * <p>
  * La Boundary controlla il formato dei dati ricevuti e poi delega ai Control.
- * In un'iterazione successiva diventerà un controller REST chiamato dalla CLI.
+ * Le richieste HTTP arrivano da {@link UtenteVisitatoreController}, chiamato dalla CLI.
  *
  * @bce Boundary
  */

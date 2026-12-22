@@ -34,6 +34,12 @@ public enum ClasseUtente {
 
     private final int codice;
 
+    /**
+     * Associa la costante al suo codice nella colonna <code>utente.class</code>.
+     *
+     * @supporto Costruttore.
+     * @param codice valore salvato nel database
+     */
     ClasseUtente(int codice) {
         this.codice = codice;
     }
